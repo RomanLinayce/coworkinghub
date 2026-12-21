@@ -5,6 +5,7 @@ from django.urls import path
 from accounts import cabinets
 
 urlpatterns = [
+    path("staff/<slug:name>/<int:pk>/", cabinets.action, name="staff_action"),
     path("reserve/<int:pk>/", client.create, name="reserve"),
     path("cancel/<int:pk>/", client.cancel, name="cancel"),
     path("catalog/", catalog.index, name="catalog"),

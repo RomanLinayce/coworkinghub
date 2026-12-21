@@ -1,0 +1,113 @@
+{% extends "accounts/base.html" %}
+{% block css %}
+header{background:#113f36;color:white}
+nav,main{width:min(94%,1120px);margin:auto}nav,.bar,.actions,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding:19px 0}nav span{margin-left:auto;font-size:14px}
+main{padding:36px 0}h1{font-size:clamp(28px,4vw,40px);margin:7px 0 22px}
+small,.muted,label{color:#516a61;font-size:14px}button,input,textarea{border-radius:10px;padding:10px 15px}
+button{background:#155340;color:white;font-size:14px;font-weight:bold}
+nav button{background:transparent;border:1px solid #ffffff60}
+button:hover{filter:brightness(.91)}.filters{gap:7px;margin:18px 0}
+.filters button,.soft{background:#e5eee7;color:#164537}.filters .active{color:white;background:#123f35}
+input,textarea{background:white;border:1px solid #cbd9d1;max-width:100%;width:100%;font:16px Arial;color:#183d32;margin-top:5px}
+input[type=search]{margin:0;width:min(100%,340px)}input[type=checkbox]{width:auto;accent-color:#113f36}
+.bar{justify-content:space-between;margin:12px 0}
+article,.notice{background:white;border-radius:16px;border:1px solid #e1e8e2;padding:18px 22px;margin-bottom:12px}
+.line{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;align-items:center}
+.line>div{min-width:0;overflow-wrap:anywhere}
+h3{margin:0;font-size:18px;line-height:1.35}.actions{justify-content:flex-end}
+summary{cursor:pointer;color:#245747;font-size:14px;font-weight:bold;padding:10px 0}
+details{margin-top:10px;border-top:1px solid #e1e9e3}
+p{margin:6px 0;font-size:15px;overflow-wrap:anywhere}
+.pill,.success,.error,.warn{background:#e2f3e7;color:#13543b;border-radius:10px;padding:6px 10px;font-size:14px;display:inline-block}
+.warn,.pending{background:#fff0d4;color:#814612}.error,.bad,.rejected{background:#fce8e1;color:#932d1d}
+.expired,.cancelled{background:#eef1f1;color:#52605c}
+.notice{display:block;padding:14px}.price{font-size:22px;font-weight:bold}
+dialog{border:none;border-radius:20px;padding:24px;width:min(94%,490px);color:inherit;max-height:92dvh}
+dialog::backdrop{background:#091e1aca}dialog h2{margin:0;font-size:22px}
+dialog label{display:block;margin:14px 0}dialog button{width:100%}dialog .x{width:36px;border-radius:50%;padding:6px;float:right;font-size:18px}
+dialog .submit{padding:14px;background:#d0f49c;color:#163f34}
+[hidden]{display:none}
+@media(max-width:840px){.line{grid-template-columns:1fr;gap:10px}.actions{justify-content:flex-start}nav span{display:none}nav{justify-content:space-between}.brand{font-size:19px}article{padding:16px}main{padding:20px 0}.filters button{padding:9px 10px}input[type=search]{width:100%}}
+{% endblock %}
+{% block body %}
+<header><nav><div class="brand">CoworkingHub</div><span>{{ user.display_name }}</span>
+<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Выйти</button></form></nav></header>
+<main><small>{{ user.role.name }} · {{ now|date:"d.m.Y H:i" }} МСК</small><h1>{{ title }}</h1>
+{% for msg in messages %}<div class="notice {{ msg.tags }}" role="status">{{ msg }}</div>{% endfor %}
+<div class="bar"><input id="q" type="search" aria-label="Поиск" placeholder="{% if role == 'owner_admin' %}Номер брони, клиент или ресурс{% else %}Название или код ресурса{% endif %}"><small id="count" aria-live="polite"></small></div>
+<div class="filters"><button class="active" data-key="">Все</button>
+{% if role == 'owner_admin' %}
+<button data-key="pending">Ожидают · {{ pending }}</button><button data-key="confirmed">Подтверждённые</button><button data-key="ready">Можно впустить</button><button data-key="fault">Неисправность · {{ affected }}</button>
+{% elif role == 'technician' %}
+<button data-key="fault">Неисправны · {{ broken }}</button><button data-key="planned">Запланировано</button>
+{% else %}<button data-key="future">Будущие ставки</button><button data-key="missing">Без тарифа</button>{% endif %}</div>
+{% for r in rows %}
+{% if role == 'owner_admin' %}
+<article data-state="{{ r.status_id }} {% if r.ready %}ready{% endif %} {% if r.faults %}fault{% endif %}" data-number="{{ r.pk }}">
+<div class="line"><div><small>№ {{ r.pk }} · {{ r.resource.resource_code }}</small><h3>{{ r.resource.name }}</h3>
+<p>{{ r.client.display_name }}</p><small>{{ r.client.email }}</small></div>
+<div><strong>{{ r.starts_at|date:"d.m.Y H:i" }}</strong> – {{ r.ends_at|date:"d.m.Y H:i" }}<p>{{ r.agreed_total|floatformat:"-2" }} руб.</p><span class="pill {{ r.status_id }}">{{ r.status.name }}</span></div>
+<div class="actions">
+{% if r.due %}<small>Решение до {{ r.due|date:"d.m H:i:s" }}</small>
+{% if not r.faults %}<form action="{% url 'staff_action' 'approve' r.pk %}" method="post">{% csrf_token %}<button>Подтвердить</button></form>{% endif %}
+<button class="bad" data-open>Отклонить</button>
+{% elif r.ready %}<form action="{% url 'staff_action' 'access' r.pk %}" method="post">{% csrf_token %}<button>Предоставить доступ</button></form>
+{% elif r.status_id == 'confirmed' and not r.faults %}<small>{% if r.starts_at > now %}Доступ с начала брони{% else %}Время брони прошло{% endif %}</small>{% endif %}
+</div></div>
+{% for o in r.faults %}<p class="warn">Неисправность · {{ o.starts_at|date:"d.m H:i" }} – {{ o.ends_at|date:"d.m H:i" }} · {{ o.reason }}. Свяжитесь с клиентом.</p>{% endfor %}
+<details><summary>История брони</summary>{% for e in r.log %}<p>{{ e.occurred_at|date:"d.m.Y H:i:s" }} · {{ e.status.name }} · {{ e.actor.display_name|default:"Система" }}{% if e.reason %} · {{ e.reason }}{% endif %}</p>{% endfor %}</details>
+{% if r.due %}<dialog><form method="dialog"><button class="x soft" aria-label="Закрыть">×</button></form><h2>Отклонить заявку № {{ r.pk }}</h2>
+<form method="post" action="{% url 'staff_action' 'reject' r.pk %}">{% csrf_token %}<label>Причина для клиента<textarea name="reason" maxlength="500" required></textarea></label><button class="bad">Отклонить заявку</button></form></dialog>{% endif %}
+</article>
+{% else %}
+<article data-state="{% if r.active %}fault {% endif %}{% if r.planned %}planned {% endif %}{% if r.future %}future {% endif %}{% if not r.current %}missing{% endif %}">
+<div class="line"><div><small>{{ r.resource_code }} · {{ r.zone }}</small><h3>{{ r.name }}</h3></div>
+{% if role == "manager" %}
+<div>{% if r.current %}<span class="price">{{ r.current.hourly_rate|floatformat:"-2" }}</span> руб./ч{% else %}<span class="warn">Нет ставки</span>{% endif %}{% if r.future %}<p>Есть будущая ставка</p>{% endif %}</div>
+<div class="actions"><button data-open>Новая ставка</button></div></div>
+<details><summary>История тарифов · {{ r.versions|length }}</summary>
+{% for t in r.versions %}<p><b>{{ t.hourly_rate|floatformat:"-2" }} руб./ч</b> · {{ t.valid_from|date:"d.m.Y H:i" }} – {{ t.valid_until|date:"d.m.Y H:i" }}{% if t.pk == r.current.pk %} · Сейчас{% endif %}<br>
+<small>Публикация {{ t.published_at|date:"d.m.Y H:i:s" }} · {{ t.published_by.display_name }} · Согласование — {{ t.approved_by.display_name }}</small></p>{% endfor %}</details>
+{% else %}
+<div>{% if r.active %}<span class="error">Неисправен</span><p>{{ r.active.reason }} · до {{ r.active.ends_at|date:"d.m.Y H:i" }}</p>{% else %}<span class="pill">Исправен</span>{% endif %}</div>
+<div class="actions">{% if r.active %}<form action="{% url 'staff_action' 'restore' r.active.pk %}" method="post" onsubmit="return confirm('Зафиксировать восстановление сейчас?')">{% csrf_token %}<button>Восстановить</button></form>{% endif %}<button class="soft" data-open>Отметить неисправность</button></div></div>
+{% for o in r.planned %}<p class="warn">Запланировано · {{ o.starts_at|date:"d.m.Y H:i" }} – {{ o.ends_at|date:"d.m.Y H:i" }} · {{ o.reason }}</p>{% endfor %}
+{% if r.past %}<details><summary>История неисправностей</summary>{% for o in r.past %}<p>{{ o.starts_at|date:"d.m.Y H:i" }} – {{ o.ends_at|date:"d.m.Y H:i" }} · {{ o.reason }}</p>{% endfor %}</details>{% endif %}
+{% endif %}
+<dialog><form method="dialog"><button class="x soft" aria-label="Закрыть">×</button></form>
+<small>{{ r.resource_code }} · {{ r.name }}</small>
+<h2>{% if role == 'manager' %}Новый тариф{% else %}Неисправность{% endif %}</h2>
+<form method="post" action="{% if role == 'manager' %}{% url 'staff_action' 'publish' r.pk %}{% else %}{% url 'staff_action' 'fault' r.pk %}{% endif %}">{% csrf_token %}
+<label>Начало · МСК<input type="datetime-local" name="start" required value="{{ now|date:'Y-m-d' }}T{{ now|date:'H:i' }}"></label>
+<label>Окончание · МСК<input type="datetime-local" name="end" required></label>
+{% if role == "manager" %}<label>Ставка, руб./ч<input type="number" step="0.01" min="0.01" name="amount" required></label>
+<label><input name="approved" type="checkbox" required> Владелец согласовал ставку вне системы</label>
+<p class="muted">Ставка применяется к новым броням в указанном интервале.</p><button class="submit">Опубликовать тариф</button>
+{% else %}<label>Причина<textarea name="reason" required maxlength="500"></textarea></label>
+<button class="submit">Сохранить неисправность</button>{% endif %}</form></dialog></article>
+{% endif %}
+{% endfor %}
+<p id="empty" hidden>Подходящих записей нет.</p>
+</main>
+<script>
+const q=document.querySelector('#q'), rows=document.querySelectorAll('article');
+let key='';
+function filter(){
+ let n=0,term=q.value.trim().toLowerCase().replace(/^№\s*/,'');
+ rows.forEach(row=>{
+ const match=row.dataset.number && /^\d+$/.test(term)?row.dataset.number===term:row.textContent.toLowerCase().includes(term);
+ row.hidden=!match || (key!==''&&!row.dataset.state.split(' ').includes(key));
+ if(!row.hidden)n++;
+ });
+ document.querySelector('#count').textContent='Показано '+n+' из '+rows.length;
+ document.querySelector('#empty').hidden=n!==0;
+}
+document.querySelectorAll('[data-key]').forEach(btn=>btn.onclick=()=>{
+ document.querySelector('.filters .active').classList.remove('active');
+ btn.classList.add('active');key=btn.dataset.key;filter();
+});
+document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>btn.closest('article').querySelector('dialog').showModal());
+q.oninput=filter;filter();
+</script>
+{% endblock %}
