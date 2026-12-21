@@ -1,14 +1,11 @@
-from django.http import HttpResponse
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
-
-
-def home(request):
-    return HttpResponse(
-        "<h1>CoworkingHub</h1>"
-        "<p>Система бронирования рабочих мест</p>"
-    )
-
+from accounts import cabinets
 
 urlpatterns = [
-    path("", home),
+    path("", cabinets.home, name="home"),
+    path("login/", LoginView.as_view(template_name="accounts/login.html",
+                                     redirect_authenticated_user=True), name="login"),
+    path("logout/", LogoutView.as_view(next_page="login"), name="logout"),
+    path("cabinet/<slug:role>/", cabinets.dashboard, name="dashboard"),
 ]

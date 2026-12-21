@@ -1,0 +1,6 @@
+services:
+  web:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGOPTIONS: "-c search_path=public,coworking_hub"
