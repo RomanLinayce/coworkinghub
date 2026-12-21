@@ -18,6 +18,8 @@ TITLES = {
 @never_cache
 @login_required
 def home(request):
+    if request.user.role_id == "client":
+        return redirect("catalog")
     return redirect("dashboard", role=request.user.role_id)
 
 
@@ -26,6 +28,12 @@ def home(request):
 def dashboard(request, role):
     if role not in TITLES or request.user.role_id != role:
         return HttpResponseForbidden("У вас нет доступа к этому кабинету.")
+    if role == "client":
+        from bookings.client import history
+        return history(request)
+    if role == "owner_admin":
+        from bookings.service import expire_due
+        expire_due()
     now = timezone.now()
     rows = []
     if role in ("client", "owner_admin"):

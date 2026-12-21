@@ -1,0 +1,109 @@
+{% extends "accounts/base.html" %}{% load l10n %}
+{% block css %}
+body{background:#f7f8f5;color:#172e29}header{background:white;border-bottom:1px solid #e5e9e3}
+nav,main{width:min(92%,1240px);margin:auto}nav,.line,.tabs,.bottom,.checks{display:flex;align-items:center;gap:14px}
+nav{height:78px;gap:32px;font-size:15px}.brand{color:#0a4b3b}nav a{text-decoration:none}nav a:hover,button:hover{color:#29805e}
+nav a:first-of-type{font-weight:bold;color:#126447}nav span{margin-left:auto}nav form button{border-left:1px solid #ddd;padding-left:22px}
+.hero{margin:28px 0 24px;padding:32px;border-radius:22px;background:linear-gradient(90deg,#103e33 12%,#103e33ee 37%,#103e3320 100%),url("{% url 'space_photo' 5 %}") right 45%/74% auto no-repeat #103e33}
+h1{color:white;margin:0 0 24px;font-weight:600}.line{background:white;padding:10px;border-radius:14px;display:grid;grid-template-columns:1fr 1fr .85fr auto}
+label{display:block;color:#546a61;font-size:13px;font-weight:500;min-width:0}
+.line input[type=hidden]{display:none}.line label{padding:1px 14px;border-right:1px solid #dfe5df}
+input,select{width:100%;min-width:0;max-width:100%;font:16px Arial;color:#142f27;background:white;border-radius:9px;border:1px solid #ced8d2;padding:11px 8px;display:block;margin-top:5px}
+.line input,.line select{border:0;padding:2px 0;margin:3px 0}
+.go{background:#d0f49c;font-weight:600;border-radius:10px;min-height:56px;padding:0 32px}.go:hover{background:#bceb7d;color:#193e2d}
+.tabs{gap:8px;flex-wrap:wrap;font-size:14px}.tabs button,.tabs a{background:white;border:1px solid #d8dfd9;padding:9px 16px;border-radius:40px;text-decoration:none}
+.tabs .on{background:#124a3c;color:white;border-color:#124a3c}.tabs #toggle{margin-left:auto}.tabs a{border:none;background:none;text-decoration:underline}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;background:white;border-radius:16px;padding:18px;margin-top:14px}
+.checks{grid-column:1/-1;flex-wrap:wrap}.checks input{display:inline;width:auto;accent-color:#154935}.checks label{font-size:15px;color:#23483d}.checks button{margin-left:auto;min-height:40px}
+h2{font-size:26px;letter-spacing:-.7px;margin:26px 0 15px}h2 span,small,p{color:#62766e;font-weight:400}h2 span{font-size:20px;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:50px}
+article{border:1px solid #e1e6de;background:white;border-radius:17px;overflow:hidden;position:relative;transition:.2s}
+article:hover{box-shadow:0 8px 26px #103e3312;transform:translateY(-2px)}
+img{width:100%;aspect-ratio:1.88;object-fit:cover;display:block}
+.tag{position:absolute;left:14px;top:14px;border-radius:7px;background:#fffcf4ee;padding:5px 10px;font-size:12px;font-weight:600}
+.info{padding:18px}h3{font-size:21px;letter-spacing:-.5px;margin:0 0 3px}p{margin:5px 0;font-size:14px}
+.bottom{justify-content:space-between;border-top:1px solid #e8ebe6;margin-top:16px;padding-top:13px}
+b{font-size:19px}.more{background:#ebf3ee;color:#124a3c;border-radius:9px;font-size:14px;font-weight:bold;padding:10px 12px}
+.more:after{content:"";position:absolute;inset:0}.more:focus-visible:after{outline:3px solid #bd7900;outline-offset:-4px}
+dialog{border:none;border-radius:20px;padding:0;color:inherit;width:min(92%,520px);max-height:90vh}
+dialog::backdrop{background:#071d18aa}dialog .info{padding:24px}.close{position:absolute;top:14px;right:14px;background:white;border-radius:50%;width:36px;height:36px;font-size:23px}
+dialog p{font-size:16px}dialog h2{margin-top:0}.warn{color:#983f20;padding:16px 0}
+[hidden]{display:none}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.line label{border:none}nav span{display:none}nav form{margin-left:auto}.hero{padding:22px}.tabs #toggle{margin-left:0}}
+@media(max-width:740px){nav{flex-wrap:wrap;height:auto;gap:8px 16px;padding:16px 0;font-size:14px}.brand{font-size:20px}nav form{order:1}nav a{order:2}nav a:first-of-type{flex-basis:45%}.grid,.line,.filters{grid-template-columns:minmax(0,1fr)}.hero{padding:16px;margin:14px 0;background-size:cover}.line{padding:13px}.line label{padding:0 4px;border-bottom:1px solid #eee}h1{font-size:27px;margin-bottom:14px}.tabs button,.tabs a{padding:7px 10px}.checks button{width:100%}.tabs{gap:6px}.go{min-height:44px}}
+dialog{width:min(94%,510px);max-height:94dvh;border-radius:20px;box-shadow:0 24px 80px #09241e52}
+dialog img{height:clamp(115px,23vh,212px);object-position:center 55%}
+dialog .info{padding:21px 24px 23px}
+dialog h2{margin:9px 0 5px;line-height:1.16;font-size:27px}
+dialog .close{display:grid;place-items:center;line-height:1;box-shadow:0 1px 5px #0002}
+.kindrow,.period,.bill,.subtotal{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kindrow{font-size:13px;font-weight:600;color:#506960}
+.confirm{color:#15573f;background:#e4f5e9;padding:4px 10px;border-radius:20px;font-size:12px}
+.confirm.manual{background:#fff0d6;color:#834608}
+.facts{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:#51655e}
+.facts span+span{border-left:1px solid #ced9d3;padding-left:10px}
+.period{background:#eff4f1;border-radius:12px;margin:18px 0;padding:13px 16px}
+.period small,.label{font-size:13px;color:#50675e;display:block}
+.period strong{display:block;font-size:19px;letter-spacing:-.4px}
+.period>div:last-child{text-align:right}
+.bill{font-size:14px;margin:7px 0;color:#415950}
+.bill strong{color:#162e28}
+.subtotal{background:#113f36;color:white;padding:13px 18px;border-radius:12px;margin-top:16px;font-weight:600}
+.subtotal b{font-size:26px;color:#d0f49c;letter-spacing:-.5px}
+@media(max-width:500px){dialog .info{padding:16px}dialog h2{font-size:23px}.period{padding:11px;gap:5px}.period strong{font-size:16px}.subtotal b{font-size:22px}.kindrow{font-size:12px}.bill{font-size:13px}}
+{% endblock %}
+{% block body %}
+<header><nav><div class="brand">CoworkingHub</div><a href="{% url 'catalog' %}">Найти место</a><a href="{% url 'dashboard' 'client' %}">Мои бронирования</a><span>{{ user.display_name }}</span><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Выйти</button></form></nav></header>
+<main>{% for msg in messages %}<p role="alert" class="warn">{{ msg }}</p>{% endfor %}<form method="get">
+<section class="hero"><h1>Где поработаем?</h1>
+<div class="line"><label>Начало · МСК<input type="datetime-local" name="start" value="{{ f.start }}" required></label>
+<label>Окончание · МСК<input type="datetime-local" name="end" value="{{ f.end }}" required></label>
+<label>Зона<select name="zone"><option value="">Все зоны</option>{% for z in zones %}<option {% if z == f.zone %}selected{% endif %}>{{ z }}</option>{% endfor %}</select></label>
+<input type="hidden" name="kind" value="{{ f.kind|default:'' }}"><button class="go">Найти</button></div></section>
+<div class="tabs">{% for k,label in kinds %}<button type="submit" class="{% if k == f.kind|default:'' %}on{% endif %}" onclick="this.form.elements.kind.value='{{ k }}'">{{ label }}</button>{% endfor %}
+<button id="toggle" type="button" aria-controls="filters">Фильтры</button><a href="{% url 'catalog' %}">Сбросить</a></div>
+<div class="filters" id="filters" {% if not f.q and not f.seats and not f.limit and not selected and not f.auto and not error %}hidden{% endif %}>
+<label>Название или код<input name="q" value="{{ f.q }}" placeholder="Например, Север"></label>
+<label>Минимум мест<input type="number" min="1" name="seats" value="{{ f.seats }}"></label>
+<label>За весь период, до руб.<input type="number" min="0" step="0.01" name="limit" value="{{ f.limit }}"></label>
+<div class="checks">{% for e in equipment %}<label><input type="checkbox" name="equipment" value="{{ e.pk }}" {% if e.pk in selected %}checked{% endif %}> {{ e.name }}</label>{% endfor %}
+<label><input type="checkbox" name="auto" {% if f.auto %}checked{% endif %}> Без согласования</label><button class="go">Применить</button></div></div></form>
+{% if error %}<p role="alert" class="warn">{{ error }}</p>{% else %}
+<h2>Доступно <span>{{ cards|length }}</span></h2>
+{% if missing %}<p class="warn">Без тарифа на весь период — {{ missing }}. Эти варианты исключены из расчёта.</p>{% endif %}
+<div class="grid">{% for r in cards %}
+<article><img src="{% url 'space_photo' r.photo %}" alt="{{ r.name }}" loading="lazy">
+<span class="tag">{% if r.requires_approval %}По заявке{% else %}Мгновенно{% endif %}</span>
+<div class="info"><h3>{{ r.name }}</h3><p>{{ r.zone }}{% if r.type_id != 'extra' %} · Мест — {{ r.capacity }}{% endif %}</p>
+<div class="bottom"><div><b>{{ r.total|floatformat:"-2" }} руб.</b><br><small>за весь период</small></div>
+<button type="button" class="more" aria-label="Подробнее о ресурсе {{ r.name }}" onclick="document.getElementById('d{{ r.pk }}').showModal()">Подробнее</button></div></div></article>
+<dialog id="d{{ r.pk }}" aria-label="{{ r.name }}"><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
+<img src="{% url 'space_photo' r.photo %}" loading="lazy" alt=""><div class="info"><div class="kindrow"><span>{% if r.type_id == 'extra' %}Оборудование{% elif r.type_id == 'meeting_room' %}Помещение{% else %}Рабочее место{% endif %} · {{ r.resource_code }}</span>
+{% if r.requires_approval %}<span class="confirm manual">По заявке</span>{% else %}<span class="confirm">Автоподтверждение</span>{% endif %}</div>
+<h2>{{ r.name }}</h2>
+<div class="facts"><span>{{ r.zone }}</span>{% if r.type_id != 'extra' %}<span>Мест — {{ r.capacity }}</span>{% endif %}{% if r.features %}<span>{{ r.features }}</span>{% endif %}</div>
+{% with first=r.parts.0 last=r.parts|last %}
+{% if first.start|date:"Ymd" == last.end|date:"Ymd" %}
+<div class="period"><div><small>Дата</small><strong>{{ first.start|date:"d.m.Y" }}</strong></div><div><small>Время · МСК</small><strong>{{ first.start|date:"H:i" }} – {{ last.end|date:"H:i" }}</strong></div></div>
+{% else %}
+<div class="period"><div><small>Начало · МСК</small><strong>{{ first.start|date:"d.m.Y" }}<br>{{ first.start|date:"H:i" }}</strong></div><div><small>Конец · МСК</small><strong>{{ last.end|date:"d.m.Y" }}<br>{{ last.end|date:"H:i" }}</strong></div></div>
+{% endif %}
+{% endwith %}
+<strong>Расчёт стоимости</strong>
+{% for part in r.parts %}<div class="bill"><span>{% if r.parts|length > 1 %}{{ part.start|date:"d.m H:i" }} – {{ part.end|date:"d.m H:i" }} · {% endif %}{{ part.rate.hourly_rate|floatformat:"-2" }} руб./ч</span><strong>{{ part.price|floatformat:"-2" }} руб.</strong></div>{% endfor %}
+<div class="subtotal">Итого за период <b>{{ r.total|floatformat:"-2" }} руб.</b></div>
+<form method="post" action="{% url 'reserve' r.pk %}">{% csrf_token %}
+<input type="hidden" name="start" value="{{ f.start }}">
+<input type="hidden" name="end" value="{{ f.end }}">
+<input type="hidden" name="expected" value="{{ r.total|unlocalize }}">
+<button type="submit" class="go" style="width:100%;margin-top:12px">{% if r.requires_approval %}Отправить заявку{% else %}Забронировать{% endif %}</button>
+</form></div></dialog>
+{% empty %}<p>Подходящих вариантов нет. Измените время или фильтры.</p>{% endfor %}</div>{% endif %}
+</main>
+<script>
+const toggle=document.querySelector('#toggle'), filters=document.querySelector('#filters');
+toggle.setAttribute('aria-expanded',String(!filters.hidden));
+toggle.onclick=()=>{filters.hidden=!filters.hidden;toggle.setAttribute('aria-expanded',String(!filters.hidden))};
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+</script>
+{% endblock %}

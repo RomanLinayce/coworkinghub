@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;color:#163b34;background:#f6f7f3;font:16px/1.5 Arial,sans-serif}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none}a{color:inherit}
 .brand{font-size:23px;font-weight:700;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
-.brand:before{content:"";width:34px;height:34px;background:repeating-linear-gradient(90deg,currentColor 0 8px,transparent 8px 13px);border-radius:18px 18px 2px 2px}
+.brand:before{content:"";flex:none;width:34px;height:34px;background:currentColor;clip-path:polygon(0 0,23.5294% 0,23.5294% 100%,38.2353% 100%,38.2353% 0,61.7647% 0,61.7647% 100%,76.4706% 100%,76.4706% 0,100% 0,100% 100%,0 100%);border-radius:17px 17px 2px 2px}
 h1{font-size:clamp(30px,3vw,46px);line-height:1.13;letter-spacing:-.04em;margin:12px 0 28px}
 button:focus-visible,input:focus-visible{outline:3px solid #d48747;outline-offset:3px}
 {% block css %}{% endblock %}

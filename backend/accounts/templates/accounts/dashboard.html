@@ -15,6 +15,7 @@ td{padding:3px;border:0;font-size:14px}td:first-child{font-size:17px}td:before{c
 {% endblock %}
 {% block body %}
 <header><div class="brand">CoworkingHub</div><span>{{ user.display_name }}</span>
+{% if role == "client" %}<a href="{% url 'catalog' %}">Найти место</a>{% endif %}
 <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Выйти</button></form></header>
 <main><small>{{ user.role.name }} · {{ now|date:"d.m.Y H:i" }} МСК</small>
 <h1>{{ title }}</h1><section>
