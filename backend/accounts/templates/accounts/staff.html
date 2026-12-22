@@ -29,13 +29,35 @@ dialog label{display:block;margin:14px 0}dialog button{width:100%}dialog .x{widt
 dialog .submit{padding:14px;background:#d0f49c;color:#163f34}
 [hidden]{display:none}
 @media(max-width:840px){.line{grid-template-columns:1fr;gap:10px}.actions{justify-content:flex-start}nav span{display:none}nav{justify-content:space-between}.brand{font-size:19px}article{padding:16px}main{padding:20px 0}.filters button{padding:9px 10px}input[type=search]{width:100%}}
+.workspace .bar{margin:0 0 14px;gap:12px}
+.find{position:relative;width:min(100%,435px)}.find .ico{position:absolute;left:15px;top:15px;color:#527168}
+.find #q{width:100%;padding:12px 12px 12px 43px;border-radius:14px;border:1px solid #d6dfd6;font-size:15px;height:48px}
+.workspace .filters{margin:0 0 22px}
+.filters button{background:white;border:1px solid var(--edge);font-weight:500;border-radius:24px;padding:10px 15px}
+.filters .active{border-color:var(--pine)}
+.workspace article{padding:16px 20px;box-shadow:0 2px 6px #163b3406}
+.line{grid-template-columns:104px minmax(0,1.35fr) minmax(0,1fr) minmax(210px,1fr);gap:22px}
+.thumb{width:104px;height:80px;border-radius:11px;object-fit:cover}
+.line h3{letter-spacing:-.4px;margin:3px 0;font-size:20px}
+.price{font-size:24px;letter-spacing:-.8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;font-weight:600;font-size:13px}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.actions button{padding:11px 15px}
+.actions button:not(.bad):not(.soft){background:#d2f696;color:#143e2c}
+.actions small{width:100%;text-align:right}
+details{margin-top:14px;padding-top:4px}summary{padding:7px 0 0;font-weight:500}
+details p{background:#f5f8f4;border-radius:10px;padding:10px 14px}
+dialog{box-shadow:0 30px 90px #0e332f40}dialog h2{line-height:1.2}
+@media(max-width:980px){.line{grid-template-columns:84px 1.3fr 1fr;gap:12px}.thumb{width:84px;height:78px}.actions{grid-column:2/-1;justify-content:flex-start}.actions small{text-align:left}}
+@media(max-width:660px){.line{grid-template-columns:70px minmax(0,1fr)}.thumb{width:70px;height:70px}.line>div:nth-child(3),.actions{grid-column:1/-1}.workspace article{padding:14px}.line h3{font-size:18px}.filters button{font-size:13px;padding:8px 11px}.actions{gap:7px}.actions button{padding:10px 12px}.bar small{font-size:13px}}
 {% endblock %}
 {% block body %}
-<header><nav><div class="brand">CoworkingHub</div><span>{{ user.display_name }}</span>
-<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Выйти</button></form></nav></header>
-<main><small>{{ user.role.name }} · {{ now|date:"d.m.Y H:i" }} МСК</small><h1>{{ title }}</h1>
+{% include "accounts/top.html" %}
+<main class="workspace"><section class="intro">{% include "accounts/scene.html" %}
+<div class="intro-line"><svg class="ico"><use href="#time"/></svg>{{ now|date:"d.m.Y · H:i" }} МСК</div>
+<h1>{{ title }}</h1><p>{% if role == 'owner_admin' %}Ждут решения · {{ pending }} &nbsp; / &nbsp; С неисправностью · {{ affected }}{% elif role == 'manager' %}Почасовые ставки · Ресурсов в каталоге — {{ rows|length }}{% else %}Всего ресурсов · {{ rows|length }} &nbsp; / &nbsp; Неисправны · {{ broken }}{% endif %}</p></section>
 {% for msg in messages %}<div class="notice {{ msg.tags }}" role="status">{{ msg }}</div>{% endfor %}
-<div class="bar"><input id="q" type="search" aria-label="Поиск" placeholder="{% if role == 'owner_admin' %}Номер брони, клиент или ресурс{% else %}Название или код ресурса{% endif %}"><small id="count" aria-live="polite"></small></div>
+<div class="bar"><div class="find"><svg class="ico"><use href="#search"/></svg><input id="q" type="search" aria-label="Поиск" placeholder="{% if role == 'owner_admin' %}Номер брони, клиент или ресурс{% else %}Название или код ресурса{% endif %}"></div><small id="count" aria-live="polite"></small></div>
 <div class="filters"><button class="active" data-key="">Все</button>
 {% if role == 'owner_admin' %}
 <button data-key="pending">Ожидают · {{ pending }}</button><button data-key="confirmed">Подтверждённые</button><button data-key="ready">Можно впустить</button><button data-key="fault">Неисправность · {{ affected }}</button>
@@ -45,7 +67,7 @@ dialog .submit{padding:14px;background:#d0f49c;color:#163f34}
 {% for r in rows %}
 {% if role == 'owner_admin' %}
 <article data-state="{{ r.status_id }} {% if r.ready %}ready{% endif %} {% if r.faults %}fault{% endif %}" data-number="{{ r.pk }}">
-<div class="line"><div><small>№ {{ r.pk }} · {{ r.resource.resource_code }}</small><h3>{{ r.resource.name }}</h3>
+<div class="line">{% if role == "owner_admin" %}{% include "accounts/thumb.html" with item=r.resource %}{% else %}{% include "accounts/thumb.html" with item=r %}{% endif %}<div><small>№ {{ r.pk }} · {{ r.resource.resource_code }}</small><h3>{{ r.resource.name }}</h3>
 <p>{{ r.client.display_name }}</p><small>{{ r.client.email }}</small></div>
 <div><strong>{{ r.starts_at|date:"d.m.Y H:i" }}</strong> – {{ r.ends_at|date:"d.m.Y H:i" }}<p>{{ r.agreed_total|floatformat:"-2" }} руб.</p><span class="pill {{ r.status_id }}">{{ r.status.name }}</span></div>
 <div class="actions">
@@ -62,10 +84,10 @@ dialog .submit{padding:14px;background:#d0f49c;color:#163f34}
 </article>
 {% else %}
 <article data-state="{% if r.active %}fault {% endif %}{% if r.planned %}planned {% endif %}{% if r.future %}future {% endif %}{% if not r.current %}missing{% endif %}">
-<div class="line"><div><small>{{ r.resource_code }} · {{ r.zone }}</small><h3>{{ r.name }}</h3></div>
+<div class="line">{% if role == "owner_admin" %}{% include "accounts/thumb.html" with item=r.resource %}{% else %}{% include "accounts/thumb.html" with item=r %}{% endif %}<div><small>{{ r.resource_code }} · {{ r.zone }}</small><h3>{{ r.name }}</h3></div>
 {% if role == "manager" %}
 <div>{% if r.current %}<span class="price">{{ r.current.hourly_rate|floatformat:"-2" }}</span> руб./ч{% else %}<span class="warn">Нет ставки</span>{% endif %}{% if r.future %}<p>Есть будущая ставка</p>{% endif %}</div>
-<div class="actions"><button data-open>Новая ставка</button></div></div>
+<div class="actions"><button data-open>＋ Новая ставка</button></div></div>
 <details><summary>История тарифов · {{ r.versions|length }}</summary>
 {% for t in r.versions %}<p><b>{{ t.hourly_rate|floatformat:"-2" }} руб./ч</b> · {{ t.valid_from|date:"d.m.Y H:i" }} – {{ t.valid_until|date:"d.m.Y H:i" }}{% if t.pk == r.current.pk %} · Сейчас{% endif %}<br>
 <small>Публикация {{ t.published_at|date:"d.m.Y H:i:s" }} · {{ t.published_by.display_name }} · Согласование — {{ t.approved_by.display_name }}</small></p>{% endfor %}</details>
@@ -96,7 +118,7 @@ let key='';
 function filter(){
  let n=0,term=q.value.trim().toLowerCase().replace(/^№\s*/,'');
  rows.forEach(row=>{
- const match=row.dataset.number && /^\d+$/.test(term)?row.dataset.number===term:row.textContent.toLowerCase().includes(term);
+ const match=row.dataset.number && /^\d+$/.test(term)?row.dataset.number===term:row.querySelector(".line").textContent.toLowerCase().includes(term);
  row.hidden=!match || (key!==''&&!row.dataset.state.split(' ').includes(key));
  if(!row.hidden)n++;
  });

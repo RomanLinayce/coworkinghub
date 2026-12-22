@@ -59,17 +59,34 @@ dialog .close{display:grid;place-items:center;line-height:1;box-shadow:0 1px 5px
 .subtotal{background:#113f36;color:white;padding:13px 18px;border-radius:12px;margin-top:16px;font-weight:600}
 .subtotal b{font-size:26px;color:#d0f49c;letter-spacing:-.5px}
 @media(max-width:500px){dialog .info{padding:16px}dialog h2{font-size:23px}.period{padding:11px;gap:5px}.period strong{font-size:16px}.subtotal b{font-size:22px}.kindrow{font-size:12px}.bill{font-size:13px}}
+.hero{background:#103f36;position:relative;isolation:isolate;overflow:hidden;padding:32px 36px;margin-top:26px;border-radius:24px}
+.windows{position:absolute;right:4%;bottom:0;height:94%;width:43%;z-index:-1;background:url("{% url 'space_photo' 5 %}") center 48% / cover;mask:radial-gradient(ellipse 50% 45% at 50% 45%,#000 99%,transparent 100%) 0 0/31% 100% no-repeat,linear-gradient(#000 0 0) 0 100%/31% 56% no-repeat,radial-gradient(ellipse 50% 45% at 50% 45%,#000 99%,transparent 100%) 50% 0/31% 100% no-repeat,linear-gradient(#000 0 0) 50% 100%/31% 56% no-repeat,radial-gradient(ellipse 50% 45% at 50% 45%,#000 99%,transparent 100%) 100% 0/31% 100% no-repeat,linear-gradient(#000 0 0) 100% 100%/31% 56% no-repeat}
+.hero h1{margin:9px 0 26px}.hero .line{box-shadow:0 8px 20px #081e1824}
+.go .ico,.tabs .ico{margin:-3px 4px 0 0}
+.grid article{border-radius:20px;display:flex;flex-direction:column;box-shadow:0 2px 9px #0f332107}
+article .info{display:flex;flex-direction:column;flex:1}
+article .info p{margin:2px 0 16px}
+article .bottom{margin-top:auto}
+article .bottom b{font-size:23px;letter-spacing:-.6px}
+article h3{line-height:1.25}
+.tag{border-radius:30px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px)}
+.tag:before{content:"";width:7px;height:7px;background:#279262;border-radius:50%}
+.tag.manual:before{background:#dc8b21}
+.more{border-radius:12px;padding:11px 14px}.more:hover{background:#d2f696}
+#results span{border-radius:16px;background:#e6eee6;font-size:16px;padding:5px 11px;color:#265143;vertical-align:middle}
+@media(max-width:1050px){.hero{padding:23px}.windows{height:100%;opacity:.72}}
+@media(max-width:740px){.hero{padding:16px;margin:15px auto 16px;border-radius:18px}.hero h1{margin:6px 0 16px}.windows{opacity:.23;right:0;width:58%;height:65%;top:0}.hero .line{gap:8px}.tabs{gap:7px}.tabs button,.tabs a{font-size:13px;padding:9px 11px}.grid{gap:17px;margin-bottom:25px}.hero .line input{width:100%;min-height:30px}}
 {% endblock %}
 {% block body %}
-<header><nav><div class="brand">CoworkingHub</div><a href="{% url 'catalog' %}">Найти место</a><a href="{% url 'dashboard' 'client' %}">Мои бронирования</a><span>{{ user.display_name }}</span><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Выйти</button></form></nav></header>
+{% include "accounts/top.html" with active="catalog" %}
 <main>{% for msg in messages %}<p role="alert" class="warn">{{ msg }}</p>{% endfor %}<form method="get">
-<section class="hero"><h1>Где поработаем?</h1>
+<section class="hero"><div class="windows" aria-hidden="true"></div><div class="intro-line"><svg class="ico"><use href="#date"/></svg>Бронирование · МСК</div><h1>Где поработаем?</h1>
 <div class="line"><label>Начало · МСК<input type="datetime-local" name="start" value="{{ f.start }}" required></label>
 <label>Окончание · МСК<input type="datetime-local" name="end" value="{{ f.end }}" required></label>
 <label>Зона<select name="zone"><option value="">Все зоны</option>{% for z in zones %}<option {% if z == f.zone %}selected{% endif %}>{{ z }}</option>{% endfor %}</select></label>
-<input type="hidden" name="kind" value="{{ f.kind|default:'' }}"><button class="go">Найти</button></div></section>
+<input type="hidden" name="kind" value="{{ f.kind|default:'' }}"><button class="go"><svg class="ico"><use href="#search"/></svg> Найти</button></div></section>
 <div class="tabs">{% for k,label in kinds %}<button type="submit" class="{% if k == f.kind|default:'' %}on{% endif %}" onclick="this.form.elements.kind.value='{{ k }}'">{{ label }}</button>{% endfor %}
-<button id="toggle" type="button" aria-controls="filters">Фильтры</button><a href="{% url 'catalog' %}">Сбросить</a></div>
+<button id="toggle" type="button" aria-controls="filters"><svg class="ico"><use href="#filter"/></svg> Фильтры</button><a href="{% url 'catalog' %}">Сбросить</a></div>
 <div class="filters" id="filters" {% if not f.q and not f.seats and not f.limit and not selected and not f.auto and not error %}hidden{% endif %}>
 <label>Название или код<input name="q" value="{{ f.q }}" placeholder="Например, Север"></label>
 <label>Минимум мест<input type="number" min="1" name="seats" value="{{ f.seats }}"></label>
@@ -81,10 +98,10 @@ dialog .close{display:grid;place-items:center;line-height:1;box-shadow:0 1px 5px
 {% if missing %}<p class="warn">Без тарифа на весь период — {{ missing }}. Эти варианты исключены из расчёта.</p>{% endif %}
 <div class="grid">{% for r in cards %}
 <article><img src="{% url 'space_photo' r.photo %}" alt="{{ r.name }}" loading="lazy">
-<span class="tag">{% if r.requires_approval %}По заявке{% else %}Мгновенно{% endif %}</span>
+<span class="tag{% if r.requires_approval %} manual{% endif %}">{% if r.requires_approval %}По заявке{% else %}Мгновенно{% endif %}</span>
 <div class="info"><h3>{{ r.name }}</h3><p>{{ r.zone }}{% if r.type_id != 'extra' %} · Мест — {{ r.capacity }}{% endif %}</p>
-<div class="bottom"><div><b>{{ r.total|floatformat:"-2" }} руб.</b><br><small>за весь период</small></div>
-<button type="button" class="more" aria-label="Подробнее о ресурсе {{ r.name }}" onclick="document.getElementById('d{{ r.pk }}').showModal()">Подробнее</button></div></div></article>
+<div class="bottom"><div><b>{{ r.total|floatformat:"-2" }} ₽</b><br><small>за весь период</small></div>
+<button type="button" class="more" aria-label="Подробнее о ресурсе {{ r.name }}" onclick="document.getElementById('d{{ r.pk }}').showModal()">Подробнее <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></button></div></div></article>
 <dialog id="d{{ r.pk }}" aria-label="{{ r.name }}"><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
 <img src="{% url 'space_photo' r.photo %}" loading="lazy" alt=""><div class="info"><div class="kindrow"><span>{% if r.type_id == 'extra' %}Оборудование{% elif r.type_id == 'meeting_room' %}Помещение{% else %}Рабочее место{% endif %} · {{ r.resource_code }}</span>
 {% if r.requires_approval %}<span class="confirm manual">По заявке</span>{% else %}<span class="confirm">Автоподтверждение</span>{% endif %}</div>
@@ -98,8 +115,8 @@ dialog .close{display:grid;place-items:center;line-height:1;box-shadow:0 1px 5px
 {% endif %}
 {% endwith %}
 <strong>Расчёт стоимости</strong>
-{% for part in r.parts %}<div class="bill"><span>{% if r.parts|length > 1 %}{{ part.start|date:"d.m H:i" }} – {{ part.end|date:"d.m H:i" }} · {% endif %}{{ part.rate.hourly_rate|floatformat:"-2" }} руб./ч</span><strong>{{ part.price|floatformat:"-2" }} руб.</strong></div>{% endfor %}
-<div class="subtotal">Итого за период <b>{{ r.total|floatformat:"-2" }} руб.</b></div>
+{% for part in r.parts %}<div class="bill"><span>{% if r.parts|length > 1 %}{{ part.start|date:"d.m H:i" }} – {{ part.end|date:"d.m H:i" }} · {% endif %}{{ part.rate.hourly_rate|floatformat:"-2" }} руб./ч</span><strong>{{ part.price|floatformat:"-2" }} ₽</strong></div>{% endfor %}
+<div class="subtotal">Итого за период <b>{{ r.total|floatformat:"-2" }} ₽</b></div>
 <form method="post" action="{% url 'reserve' r.pk %}">{% csrf_token %}
 <input type="hidden" name="start" value="{{ f.start }}">
 <input type="hidden" name="end" value="{{ f.end }}">

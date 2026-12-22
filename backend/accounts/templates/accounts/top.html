@@ -1,0 +1,9 @@
+<header class="top"><div class="topin">
+<a class="brand" href="{% url 'home' %}">CoworkingHub</a>
+{% if user.role_id == 'client' %}<div class="links" role="navigation" aria-label="Разделы">
+<a {% if active == "catalog" %}aria-current="page"{% endif %} href="{% url 'catalog' %}"><svg class="ico"><use href="#search"/></svg>Найти место</a>
+<a {% if active == "history" %}aria-current="page"{% endif %} href="{% url 'dashboard' 'client' %}"><svg class="ico"><use href="#date"/></svg>Мои бронирования</a>
+</div>{% endif %}
+<div class="person"><span class="avatar" title="{{ user.display_name }} · {{ user.role.name }}">{{ user.display_name|first|upper }}</span><div>{{ user.display_name }}<small>{{ user.role.name }}</small></div></div>
+<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="out" aria-label="Выйти"><svg class="ico"><use href="#exit"/></svg><span>Выйти</span></button></form>
+</div></header>

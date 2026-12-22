@@ -1,0 +1,4 @@
+{% with code=item.resource_code prefix=item.resource_code|first %}
+{% if prefix == 'A' %}{% url 'space_photo' 26 as pic %}{% elif prefix == 'B' %}{% url 'space_photo' 9 as pic %}{% elif prefix == 'C' %}{% url 'space_photo' 13 as pic %}{% elif prefix == 'E' %}{% if 'проектор' in item.name %}{% url 'space_photo' 16 as pic %}{% else %}{% url 'space_photo' 14 as pic %}{% endif %}{% elif code == 'M-01' or code == 'M-06' %}{% url 'space_photo' 10 as pic %}{% elif code == 'M-02' or code == 'M-07' %}{% url 'space_photo' 3 as pic %}{% elif code == 'M-03' or code == 'M-09' %}{% url 'space_photo' 2 as pic %}{% elif code == 'M-04' %}{% url 'space_photo' 1 as pic %}{% elif code == 'M-05' or code == 'M-08' %}{% url 'space_photo' 18 as pic %}{% else %}{% url 'space_photo' 5 as pic %}{% endif %}
+<img class="thumb" src="{{ pic }}" loading="lazy" alt="">
+{% endwith %}

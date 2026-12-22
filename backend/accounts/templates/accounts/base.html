@@ -1,14 +1,65 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103f36">
 <title>{{ title|default:"Вход" }} · CoworkingHub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#163b34;background:#f6f7f3;font:16px/1.5 Arial,sans-serif}
-button,input{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none}a{color:inherit}
-.brand{font-size:23px;font-weight:700;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
-.brand:before{content:"";flex:none;width:34px;height:34px;background:currentColor;clip-path:polygon(0 0,23.5294% 0,23.5294% 100%,38.2353% 100%,38.2353% 0,61.7647% 0,61.7647% 100%,76.4706% 100%,76.4706% 0,100% 0,100% 100%,0 100%);border-radius:17px 17px 2px 2px}
+*{box-sizing:border-box}
+:root{--ink:#112f29;--pine:#103f36;--lime:#d2f696;--mist:#edf2ed;--edge:#dfe6de;--gray:#566e65}
+body{margin:0;color:var(--ink);background:#f6f7f3;font:16px/1.48 "Segoe UI",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none}a{color:inherit}
 h1{font-size:clamp(30px,3vw,46px);line-height:1.13;letter-spacing:-.04em;margin:12px 0 28px}
-button:focus-visible,input:focus-visible{outline:3px solid #d48747;outline-offset:3px}
 {% block css %}{% endblock %}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-1px;font-weight:750;color:var(--pine);text-decoration:none}
+.brand:before{content:"";width:32px;height:32px;background:linear-gradient(to right,currentColor 25%,transparent 25% 37.5%,currentColor 37.5% 62.5%,transparent 62.5% 75%,currentColor 75%);border-radius:16px 16px 2px 2px}
+.top{background:#fff;border-bottom:1px solid var(--edge);color:var(--ink)}
+.topin,.workspace{width:min(92%,1240px);margin:auto}
+.topin,.person,.links,.links a,.out,.intro-line,.glyphbtn{display:flex;align-items:center}
+.topin{min-height:76px;gap:clamp(24px,4vw,70px)}
+.links{gap:26px;font-size:15px;align-self:stretch}
+.links a{gap:8px;position:relative;text-decoration:none;color:var(--gray);height:100%;font-weight:500}
+.links a[aria-current],.links a:hover{color:var(--pine);font-weight:650}
+.links a[aria-current]:after{content:"";height:3px;border-radius:4px;background:#1a7056;position:absolute;inset:auto 0 0}
+.person{margin-left:auto;gap:10px;font-size:14px;font-weight:600;min-width:0}
+.person>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:235px}
+.person small{display:block;font-size:12px;font-weight:400;color:var(--gray)}
+.avatar{background:#e5f1dc;color:var(--pine);width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:16px}
+.top .out{padding:9px;justify-content:center;gap:8px;color:#415b53;background:none;border:0;border-radius:9px;font-weight:500;font-size:14px}
+.top .out:hover{background:var(--mist)}
+.ico{width:18px;height:18px;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.workspace{padding:26px 0 60px}
+.intro{background:var(--pine);color:white;position:relative;overflow:hidden;border-radius:24px;padding:31px 36px;isolation:isolate;margin-bottom:24px}
+.intro h1{font-size:clamp(32px,3.35vw,47px);margin:10px 0 0}
+.intro-line{color:var(--lime);font-weight:600;font-size:14px;gap:8px}
+.intro .scene{position:absolute;height:100%;right:0;top:0;z-index:-1}
+.intro p{color:#d9e8e1;font-size:15px;margin:10px 0 0}
+.ticket,.workspace article{box-shadow:0 3px 8px #132f241e;border:1px solid var(--edge)}
+button,a,summary{touch-action:manipulation}
+:focus-visible{outline:3px solid #d88a32;outline-offset:3px}
+dialog::backdrop{background:#09261ec2;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
+@media(min-width:850px) and (prefers-reduced-motion:no-preference){
+button,a{transition:background .16s,color .16s,box-shadow .16s}
+dialog[open]{animation:open .18s ease-out}
+@keyframes open{from{opacity:0;transform:translateY(12px)}}}
+@media(max-width:1050px){.topin,.links{gap:18px}.intro .scene{right:-85px}.person>div{max-width:155px}.links .ico{display:none}}
+@media(max-width:900px){.intro .scene{opacity:.42}.topin:has(.links) .person>div{display:none}}
+@media(max-width:760px){
+.topin{flex-wrap:wrap;gap:0 8px;min-height:62px;padding:11px 0}
+.topin:has(.links){padding-bottom:0}.brand{font-size:19px;gap:7px}.brand:before{width:26px;height:26px}
+.links{order:3;flex:0 0 100%;height:46px;font-size:14px;gap:21px}
+.person>div,.top .out span{display:none}.avatar{width:32px;height:32px}
+.workspace{padding:16px 0 40px}.intro{padding:22px 18px;border-radius:18px;margin-bottom:16px}
+.intro h1{font-size:29px}.intro p{font-size:14px}.intro .scene{opacity:.22;right:-110px}.intro-line{font-size:13px}}
 </style></head>
-<body>{% block body %}{% endblock %}</body></html>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 2 5-4"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></symbol>
+</defs></svg>
+{% block body %}{% endblock %}
+</body></html>
