@@ -1,5 +1,13 @@
 {% extends "accounts/base.html" %}{% load l10n %}
 {% block css %}
+.paging{display:flex;align-items:center;justify-content:center;gap:12px;margin:26px auto 10px;font-size:14px}
+.paging a,.paging span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none}
+.paging a{background:#10483b;color:#fff;font-weight:bold}
+.paging a:hover{background:#206450;color:white}
+.paging span{background:#edf0ed;color:#75827b}
+.paging strong{font-variant-numeric:tabular-nums}
+#results{scroll-margin-top:16px}
+@media(max-width:500px){.paging{gap:8px;font-size:13px}.paging a,.paging span{padding:0 12px}}
 body{background:#f7f8f5;color:#172e29}header{background:white;border-bottom:1px solid #e5e9e3}
 nav,main{width:min(92%,1240px);margin:auto}nav,.line,.tabs,.bottom,.checks{display:flex;align-items:center;gap:14px}
 nav{height:78px;gap:32px;font-size:15px}.brand{color:#0a4b3b}nav a{text-decoration:none}nav a:hover,button:hover{color:#29805e}
@@ -69,7 +77,7 @@ dialog .close{display:grid;place-items:center;line-height:1;box-shadow:0 1px 5px
 <div class="checks">{% for e in equipment %}<label><input type="checkbox" name="equipment" value="{{ e.pk }}" {% if e.pk in selected %}checked{% endif %}> {{ e.name }}</label>{% endfor %}
 <label><input type="checkbox" name="auto" {% if f.auto %}checked{% endif %}> Без согласования</label><button class="go">Применить</button></div></div></form>
 {% if error %}<p role="alert" class="warn">{{ error }}</p>{% else %}
-<h2>Доступно <span>{{ cards|length }}</span></h2>
+<h2 id="results">Доступно <span>{{ page.paginator.count }}</span></h2>
 {% if missing %}<p class="warn">Без тарифа на весь период — {{ missing }}. Эти варианты исключены из расчёта.</p>{% endif %}
 <div class="grid">{% for r in cards %}
 <article><img src="{% url 'space_photo' r.photo %}" alt="{{ r.name }}" loading="lazy">
@@ -98,7 +106,14 @@ dialog .close{display:grid;place-items:center;line-height:1;box-shadow:0 1px 5px
 <input type="hidden" name="expected" value="{{ r.total|unlocalize }}">
 <button type="submit" class="go" style="width:100%;margin-top:12px">{% if r.requires_approval %}Отправить заявку{% else %}Забронировать{% endif %}</button>
 </form></div></dialog>
-{% empty %}<p>Подходящих вариантов нет. Измените время или фильтры.</p>{% endfor %}</div>{% endif %}
+{% empty %}<p>Подходящих вариантов нет. Измените время или фильтры.</p>{% endfor %}</div>
+{% if page.has_other_pages %}
+<div class="paging" role="navigation" aria-label="Страницы каталога">
+{% if page.has_previous %}<a rel="prev" href="?{{ query }}&amp;page={{ page.previous_page_number }}#results">← Назад</a>{% else %}<span>← Назад</span>{% endif %}
+<strong aria-current="page">{{ page.number }} из {{ page.paginator.num_pages }}</strong>
+{% if page.has_next %}<a rel="next" href="?{{ query }}&amp;page={{ page.next_page_number }}#results">Далее →</a>{% else %}<span>Далее →</span>{% endif %}
+</div>
+{% endif %}{% endif %}
 </main>
 <script>
 const toggle=document.querySelector('#toggle'), filters=document.querySelector('#filters');

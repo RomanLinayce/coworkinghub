@@ -1,9 +1,10 @@
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from django import forms
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.core.paginator import Paginator
+from django.db.models import Q, prefetch_related_objects
 from django.http import FileResponse, Http404, HttpResponseForbidden
 from django.shortcuts import render
 from django.utils import timezone
@@ -65,13 +66,20 @@ def available(data):
         query = query.filter(requires_approval=False)
     for code in data["equipment"]:
         query = query.filter(equipment__equipment_code=code)
+    term = data["q"].casefold()
+    candidates = [r for r in query.order_by("resource_code")
+                  if term in f"{r.name} {r.resource_code}".casefold()]
     rates = defaultdict(list)
-    for rate in TariffVersion.objects.filter(valid_from__lt=end, valid_until__gt=start, published_at__lte=now):
+    versions = TariffVersion.objects.filter(
+        resource_id__in=[r.pk for r in candidates], valid_from__lt=end,
+        valid_until__gt=start, published_at__lte=now,
+    ).values_list("pk", "resource_id", "valid_from", "valid_until",
+                  "published_at", "hourly_rate", named=True)
+    for rate in versions:
         rates[rate.resource_id].append(rate)
     cards, missing = [], 0
-    for r in query.prefetch_related("equipment").order_by("resource_code"):
-        if data["q"].casefold() not in f"{r.name} {r.resource_code}".casefold():
-            continue
+    # Price and tariff coverage affect membership, so they precede pagination.
+    for r in candidates:
         r.parts = quote(start, end, rates[r.pk])
         if not r.parts:
             missing += 1
@@ -79,16 +87,21 @@ def available(data):
         r.total = sum(p["price"] for p in r.parts)
         if data["limit"] is not None and r.total > data["limit"]:
             continue
+        cards.append(r)
+    first = ["B-01","M-01","C-01","M-05","A-01","E-01","M-02","B-02","M-08"]
+    cards.sort(key=lambda r: first.index(r.resource_code) if r.resource_code in first else len(first))
+    return cards, missing
+
+
+def prepare_page(cards):
+    prefetch_related_objects(cards, "equipment")
+    for r in cards:
         r.features = ", ".join(sorted(e.name for e in r.equipment.all()))
         key = r.resource_code
         r.photo = {"A":26,"B":9,"C":13,"E":16 if "проектор" in r.name else 14}.get(key[:1], 5)
         if key.startswith("M-"):
             r.photo = {"M-01":10,"M-02":3,"M-03":2,"M-04":1,"M-05":18,"M-06":10,
                        "M-07":3,"M-08":18,"M-09":2}.get(key, 1)
-        cards.append(r)
-    first = ["B-01","M-01","C-01","M-05","A-01","E-01","M-02","B-02","M-08"]
-    cards.sort(key=lambda r: first.index(r.resource_code) if r.resource_code in first else len(first))
-    return cards, missing
 
 
 @never_cache
@@ -110,7 +123,11 @@ def index(request):
         cards, missing = available(form.cleaned_data)
     else:
         error = next(iter(form.non_field_errors()), "Проверьте даты, количество мест и стоимость.")
+    page = Paginator(cards, 12).get_page(params.get("page"))
+    prepare_page(page.object_list)
+    params.pop("page", None)
     zones = Resource.objects.filter(archived_at=None).values_list("zone", flat=True).distinct().order_by("zone")
     return render(request,"resources/catalog.html",dict(
-        title="Найти место", cards=cards, missing=missing, error=error, f=params,
+        title="Найти место", cards=page.object_list, page=page, query=params.urlencode(),
+        missing=missing, error=error, f=params,
         selected=params.getlist("equipment"), kinds=KINDS, equipment=equipment, zones=zones))
